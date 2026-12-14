@@ -43,7 +43,7 @@ async def async_setup_entry(
 class ClimatixThermostat(ClimatixEntity, ClimateEntity):
     """A Siemens RDS thermostat exposed as a Home Assistant climate entity."""
 
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_hvac_modes = [HVACMode.OFF, HVACMode.HEAT]
     _attr_supported_features = (
         ClimateEntityFeature.TARGET_TEMPERATURE
@@ -62,12 +62,20 @@ class ClimatixThermostat(ClimatixEntity, ClimateEntity):
         self._attr_unique_id = f"{plant['id']}_climate"
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
+        """Return the current room temperature in Celsius."""
         return self._plant_data.get("room_temperature")
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
+        """Return the target temperature in Celsius."""
         return self._plant_data.get("target_setpoint")
+
+    # Home Assistant versions before 2026.11 use the original property names.
+    if not hasattr(ClimateEntity, "native_temperature_unit"):
+        _attr_temperature_unit = _attr_native_temperature_unit
+        current_temperature = native_current_temperature
+        target_temperature = native_target_temperature
 
     @property
     def current_humidity(self) -> float | None:
