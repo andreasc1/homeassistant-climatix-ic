@@ -26,7 +26,7 @@ Click the badge to add this repository to your HACS custom repositories. Then op
   - HVAC mode switching between **Heat** (Comfort mode) and **Off** (Protection mode), plus turn-on / turn-off.
   - Live room temperature and relative humidity.
 - **Switches**
-  - **Hot Water Heater** – independent control (handles the device's inverted on/off logic).
+  - **Hot Water Heater** – independent manual on/off control (reports the effective hot water state).
   - **Space Heating** – independent relay control.
   - **Thermostat Power** – toggle between Comfort and standby Protection mode.
 - **Sensors** – room temperature, relative humidity, target setpoint, setpoint offset, and raw operating mode.
@@ -45,7 +45,7 @@ For a single-thermostat account the entities are:
 | :--- | :--- | :--- | :--- |
 | `climate.climatix_thermostat` | Climatix Thermostat | Climate | Setpoint and HVAC mode control |
 | `switch.climatix_thermostat_power` | Climatix Thermostat Power | Switch | Comfort (on) vs. Protection (off) |
-| `switch.climatix_hot_water_heater` | Climatix Hot Water Heater | Switch | Hot water relay (inverted logic) |
+| `switch.climatix_hot_water_heater` | Climatix Hot Water Heater | Switch | Domestic hot water on/off control |
 | `switch.climatix_space_heating` | Climatix Space Heating | Switch | Space heating relay |
 | `sensor.climatix_room_temperature` | Climatix Room Temperature | Sensor | Current ambient temperature (°C) |
 | `sensor.climatix_target_setpoint` | Climatix Target Setpoint | Sensor | Current target setpoint (°C) |
