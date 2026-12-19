@@ -29,6 +29,7 @@ Click the badge to add this repository to your HACS custom repositories. Then op
   - **Hot Water Heater** – independent control (handles the device's inverted on/off logic).
   - **Space Heating** – independent relay control.
   - **Thermostat Power** – toggle between Comfort and standby Protection mode.
+- **RDS110 heating settings** – edit the thermostat's saved Comfort, Economy, Unoccupied, Protection and Maximum temperatures in the device's Configuration section.
 - **Sensors** – room temperature, relative humidity, target setpoint, setpoint offset, and raw operating mode.
 - **Automatic discovery** – each RDS thermostat on your account is discovered and exposed as its own Home Assistant **device**; no plant IDs, user IDs, or datapoint addresses are hardcoded.
 - **Robust cloud handling** – transparent OAuth token renewal, and a re-authentication prompt if your stored password stops working.
@@ -52,8 +53,28 @@ For a single-thermostat account the entities are:
 | `sensor.climatix_relative_humidity` | Climatix Relative Humidity | Sensor | Current relative humidity (%) |
 | `sensor.climatix_setpoint_offset` | Climatix Setpoint Offset | Sensor | Setpoint offset (°C) |
 | `sensor.climatix_operating_mode` | Climatix Operating Mode | Sensor | Raw operating mode (`3` = Comfort, `1` = Off) |
+| `number.climatix_comfort_heating_setpoint` | Climatix Comfort Heating Setpoint | Number | Comfort temperature (°C) |
+| `number.climatix_economy_heating_setpoint` | Climatix Economy Heating Setpoint | Number | Economy temperature (°C) |
+| `number.climatix_unoccupied_heating_setpoint` | Climatix Unoccupied Heating Setpoint | Number | Unoccupied temperature (°C) |
+| `number.climatix_protection_heating_setpoint` | Climatix Protection Heating Setpoint | Number | Protection temperature (°C) |
+| `number.climatix_maximum_heating_setpoint` | Climatix Maximum Heating Setpoint | Number | Upper heating limit (°C) |
 
 > If your account has more than one thermostat, each becomes a separate device with its own set of entities, and Home Assistant appends a numeric suffix to disambiguate the entity IDs.
+
+### RDS110 heating settings
+
+Use the climate entity to adjust the current target. The five number entities change
+persistent settings used by the thermostat. They do not edit schedule times or switch
+operating modes. Changing protection or the maximum can affect the allowed target range.
+After editing Comfort, check the current room target. On a tested RDS110 the active
+override changed during this edit, and restoring Comfort alone did not restore the
+previous target. The integration does not automatically reapply overrides.
+
+At setup the integration checks each optional datapoint for write access and a 0.5 °C
+resolution. Supported points are included in the existing polling request. Profiles
+must stay above protection and at or below the maximum. If a required limit is missing,
+the affected control is unavailable. Each write is checked against a fresh reading,
+then confirmed by polling Siemens. If confirmation times out, check the device before retrying.
 
 ---
 

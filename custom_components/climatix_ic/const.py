@@ -54,3 +54,12 @@ DATAPOINTS: dict[str, str] = {
     "heating_switch": DP_HEATING_SWITCH,
     "water_switch": DP_WATER_SWITCH,
 }
+
+# Optional RDS110 heating settings. Only poll points advertised by the device.
+HEATING_SETPOINTS = {
+    "comfort": "1!00200007F000055",
+    "economy": "1!002000080000055",
+    "unoccupied": "1!002000081000055",
+    "protection": "1!002000082000055",
+    "maximum": "1!0020000B2000055",
+}

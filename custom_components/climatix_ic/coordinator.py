@@ -23,6 +23,7 @@ from .const import (
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_MODEL,
     DOMAIN,
+    HEATING_SETPOINTS,
     PLANTS_URL,
     REQUEST_TIMEOUT,
     SUBSCRIPTION_KEY,
@@ -34,7 +35,9 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 # suffix -> logical key, for decoding responses.
-_SUFFIX_TO_KEY = {suffix: key for key, suffix in DATAPOINTS.items()}
+_SUFFIX_TO_KEY = {
+    suffix: key for key, suffix in (DATAPOINTS | HEATING_SETPOINTS).items()
+}
 
 
 class ClimatixAuthError(Exception):
@@ -60,6 +63,7 @@ class ClimatixDataUpdateCoordinator(DataUpdateCoordinator[dict[str, dict[str, An
         self._session = async_get_clientsession(hass)
         self._token: str | None = None
         # Populated by discovery; one entry per thermostat on the account.
+        self.heating_settings: dict[str, set[str]] = {}
         self.plants: list[dict[str, Any]] = []
 
     # ------------------------------------------------------------------ auth
@@ -168,6 +172,28 @@ class ClimatixDataUpdateCoordinator(DataUpdateCoordinator[dict[str, dict[str, An
 
         self.plants = plants
 
+    async def _discover_heating_settings(self) -> None:
+        """Check optional write capabilities once per RDS110, outside polling."""
+        for plant in self.plants:
+            if plant["model"] != "RDS110":
+                continue
+            plant_id = plant["id"]
+            settings: set[str] = set()
+            self.heating_settings[plant_id] = settings
+            for key, suffix in HEATING_SETPOINTS.items():
+                point = f"{plant_id};{suffix}"
+                try:
+                    raw = await self._api_get(f"{DATAPOINT_URL}/{point}")
+                except ClimatixApiError:
+                    _LOGGER.debug("Could not discover %s heating setpoint", key)
+                    continue
+                values = raw.get("values") if isinstance(raw, dict) else None
+                metadata = values.get(point) if isinstance(values, dict) else None
+                if not isinstance(metadata, dict):
+                    continue
+                if metadata.get("write") is True and metadata.get("resolution") == 0.5:
+                    settings.add(key)
+
     async def async_set_value(
         self, plant_id: str, suffix: str, value: float | int
     ) -> None:
@@ -203,12 +229,18 @@ class ClimatixDataUpdateCoordinator(DataUpdateCoordinator[dict[str, dict[str, An
                 await self.async_authenticate()
             if not self.plants:
                 await self.async_discover_plants()
+                await self._discover_heating_settings()
 
             full_ids = [
                 f"{plant['id']};{suffix}"
                 for plant in self.plants
                 for suffix in DATAPOINTS.values()
             ]
+            full_ids.extend(
+                f"{plant_id};{HEATING_SETPOINTS[key]}"
+                for plant_id, keys in self.heating_settings.items()
+                for key in keys
+            )
             raw = await self._api_get(
                 VALUES_URL, params={"filterId": json.dumps(full_ids)}
             )
