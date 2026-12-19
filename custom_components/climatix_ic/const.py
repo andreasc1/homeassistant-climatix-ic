@@ -37,6 +37,8 @@ MODE_COMFORT = 3     # active ("heat")
 # datapoint id sent to the API is always "<plantId>;<suffix>".
 DP_TARGET_SETPOINT = "1!002000083000055"
 DP_SETPOINT_OFFSET = "1!002000084000055"
+DP_ROOM_AIR_QUALITY = "1!0020000CD000055"
+DP_ROOM_AIR_QUALITY_INDICATION = "1!013000074000055"
 DP_HUMIDITY = "1!002000085000055"
 DP_ROOM_TEMP = "1!002000086000055"
 DP_OPERATING_MODE = "1!013000051000055"
@@ -48,6 +50,8 @@ DP_WATER_SWITCH = "1!013000053000055"
 DATAPOINTS: dict[str, str] = {
     "target_setpoint": DP_TARGET_SETPOINT,
     "setpoint_offset": DP_SETPOINT_OFFSET,
+    "room_air_quality": DP_ROOM_AIR_QUALITY,
+    "room_air_quality_indication": DP_ROOM_AIR_QUALITY_INDICATION,
     "humidity": DP_HUMIDITY,
     "room_temperature": DP_ROOM_TEMP,
     "operating_mode": DP_OPERATING_MODE,

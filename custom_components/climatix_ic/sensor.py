@@ -21,11 +21,17 @@ from .coordinator import ClimatixDataUpdateCoordinator
 from .entity import ClimatixEntity
 
 
+# Siemens reports Null, Undefined, Poor, Okay and Good. The first two
+# codes do not describe an air quality level.
+AIR_QUALITY_LEVELS = {2: "poor", 3: "okay", 4: "good"}
+
+
 @dataclass(frozen=True, kw_only=True)
 class ClimatixSensorDescription(SensorEntityDescription):
     """Describes a Climatix sensor and the coordinator key it reads."""
 
     data_key: str
+    optional: bool = False
 
 
 SENSOR_DESCRIPTIONS: tuple[ClimatixSensorDescription, ...] = (
@@ -37,6 +43,25 @@ SENSOR_DESCRIPTIONS: tuple[ClimatixSensorDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         suggested_display_precision=1,
+    ),
+    ClimatixSensorDescription(
+        key="room_air_quality",
+        data_key="room_air_quality",
+        name="Climatix Room Air Quality",
+        icon="mdi:air-filter",
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement="ppm",
+        suggested_display_precision=1,
+        optional=True,
+    ),
+    ClimatixSensorDescription(
+        key="room_air_quality_indication",
+        data_key="room_air_quality_indication",
+        name="Climatix Room Air Quality Indication",
+        icon="mdi:flower",
+        device_class=SensorDeviceClass.ENUM,
+        options=list(AIR_QUALITY_LEVELS.values()),
+        optional=True,
     ),
     ClimatixSensorDescription(
         key="humidity",
@@ -83,6 +108,8 @@ async def async_setup_entry(
         ClimatixSensor(coordinator, plant, description)
         for plant in coordinator.plants
         for description in SENSOR_DESCRIPTIONS
+        if not description.optional
+        or description.data_key in coordinator.data.get(plant["id"], {})
     ]
     async_add_entities(entities)
 
@@ -105,4 +132,8 @@ class ClimatixSensor(ClimatixEntity, SensorEntity):
 
     @property
     def native_value(self) -> Any:
-        return self._plant_data.get(self.entity_description.data_key)
+        key = self.entity_description.data_key
+        value = self._plant_data.get(key)
+        if key == "room_air_quality_indication":
+            return AIR_QUALITY_LEVELS.get(value)
+        return value
