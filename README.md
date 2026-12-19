@@ -48,10 +48,18 @@ For a single-thermostat account the entities are:
 | `switch.climatix_hot_water_heater` | Climatix Hot Water Heater | Switch | Hot water relay (inverted logic) |
 | `switch.climatix_space_heating` | Climatix Space Heating | Switch | Space heating relay |
 | `sensor.climatix_room_temperature` | Climatix Room Temperature | Sensor | Current ambient temperature (°C) |
+| `sensor.climatix_room_air_quality` | Climatix Room Air Quality | Sensor | Siemens air quality reading (ppm) |
+| `sensor.climatix_room_air_quality_indication` | Climatix Room Air Quality Indication | Sensor | Device rating (poor, okay, good) |
 | `sensor.climatix_target_setpoint` | Climatix Target Setpoint | Sensor | Current target setpoint (°C) |
 | `sensor.climatix_relative_humidity` | Climatix Relative Humidity | Sensor | Current relative humidity (%) |
 | `sensor.climatix_setpoint_offset` | Climatix Setpoint Offset | Sensor | Setpoint offset (°C) |
 | `sensor.climatix_operating_mode` | Climatix Operating Mode | Sensor | Raw operating mode (`3` = Comfort, `1` = Off) |
+
+The two read-only air quality sensors appear independently when their datapoints
+are present at setup. The [RDS110 uses a built-in VOC sensor](https://sid.siemens.com/r/A6V10877569/20569912331_20569980683__en-US_12266667019).
+Climatix IC reports the numeric reading in ppm. Do not interpret it as a direct CO₂
+measurement. The rating comes from Siemens. Null, undefined and unrecognized
+rating codes appear as unknown.
 
 > If your account has more than one thermostat, each becomes a separate device with its own set of entities, and Home Assistant appends a numeric suffix to disambiguate the entity IDs.
 
